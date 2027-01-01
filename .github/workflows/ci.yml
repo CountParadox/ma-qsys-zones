@@ -36,6 +36,13 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
       - run: uv sync --locked
+      # the tests play real audio, and the runner has no ffmpeg
+      - name: Get ffmpeg
+        run: |
+          mkdir -p "$HOME/bin"
+          ln -s "$(uv run --no-project --with imageio-ffmpeg==0.8.2 python -c \
+            'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" "$HOME/bin/ffmpeg"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
       - run: uv run pytest
 
   # the checks every release gets in the catalog: the manifest, the requirements against a

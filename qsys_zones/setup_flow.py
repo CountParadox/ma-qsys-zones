@@ -123,7 +123,7 @@ def _zone_entries(session: SetupSession) -> list[ConfigEntry]:
     """
     instance_id = session.context.instance_id
     players = [
-        ConfigValueOption(player.name, player.player_id)
+        ConfigValueOption(player.player_id, title=player.name)
         for player in sorted(session.mass.players.all_players(), key=lambda item: item.name)
         # the zones themselves can not feed the Core
         if (own := player.own_protocol) is None or own.provider_id != instance_id

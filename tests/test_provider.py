@@ -53,11 +53,18 @@ async def test_control_only(mass: MusicAssistant, simulated: SimulatedCore) -> N
     await set_up(mass, simulated)
     await until(lambda: len(mass.players.all_players()) >= 3)
     kitchen = next(p for p in mass.players.all_players() if p.name == "Kitchen")
-    assert PlayerFeature.PLAY_MEDIA not in kitchen.supported_features
+    assert kitchen.available
     assert PlayerFeature.SET_MEMBERS not in kitchen.supported_features
     assert {"input_1", "input_2", "input_3"} <= {s.id for s in kitchen.source_list if not s.passive}
     await mass.players.cmd_volume_set(kitchen.player_id, 50)
     assert simulated.values["KitchenGain"]["gain"] == -30
+    before = len(simulated.writes)
+    await mass.config.setup_provider("tones")
+    tones = next(p for p in mass.providers if p.domain == "tones")
+    with pytest.raises(PlayerCommandFailed, match="No player feeds the Q-SYS Core"):
+        await mass.player_queues.play_media(kitchen.player_id, f"{tones.instance_id}://track/a4")
+    assert kitchen.available
+    assert len(simulated.writes) == before
 
 
 async def test_zones_show_the_core_and_change_nothing(site: Site) -> None:
@@ -400,3 +407,41 @@ async def test_server_stop_leaves_the_core_alone(
         await set_up(server, simulated)
         await until(lambda: any(p.playback_state == PLAYING for p in server.players.all_players()))
     assert simulated.writes == []
+
+
+async def test_player_that_feeds_is_added_later(
+    mass: MusicAssistant, simulated: SimulatedCore
+) -> None:
+    """Zones that were only controlled can play once a player that feeds the Core is picked."""
+    instance_id = await set_up(mass, simulated)
+    await mass.config.setup_provider("tones")
+    await mass.config.setup_provider("feeder")
+    await until(lambda: any(p.name == "Stream receiver" for p in mass.players.all_players()))
+    feeder = next(p for p in mass.players.all_players() if p.name == "Stream receiver")
+    step: Any = await mass.config.reconfigure_provider(instance_id)
+    assert next(e for e in step.entries if e.key == "host").value == "127.0.0.1"
+    step = await mass.config.submit_setup_flow(
+        step.flow_id, {"host": "127.0.0.1", "port": simulated.port}
+    )
+    zones = next(entry for entry in step.entries if entry.key == "zones").value
+    assert zones == ["Kitchen = 1", "Hall = 2", "Patio = 3"]
+    options = next(entry for entry in step.entries if entry.key == "music_player").options
+    assert [option.title for option in options] == ["Stream receiver"]
+    step = await mass.config.submit_setup_flow(
+        step.flow_id,
+        {
+            "router": ROUTER,
+            "zones": zones,
+            "inputs": [],
+            "music_input": MUSIC_INPUT,
+            "music_player": feeder.player_id,
+        },
+    )
+    assert step.type == FlowStepType.FINISH, step
+    kitchen = next(p for p in mass.players.all_players() if p.name == "Kitchen")
+    await until(lambda: kitchen.available)
+    tones = next(p for p in mass.providers if p.domain == "tones")
+    await mass.player_queues.play_media(kitchen.player_id, f"{tones.instance_id}://track/a4")
+    await until(lambda: kitchen.playback_state == PLAYING)
+    assert simulated.values[ROUTER]["select.1"] == MUSIC_INPUT
+    assert feeder.playback_state == PLAYING

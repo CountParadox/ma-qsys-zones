@@ -92,12 +92,12 @@ class ZonePlayer(PlayerProtocol):
             PlayerFeature.VOLUME_SET,
             PlayerFeature.VOLUME_MUTE,
             PlayerFeature.SELECT_SOURCE,
+            # also without a player that feeds the Core: playing then says what is missing, where
+            # the server would only say that the zone is unavailable
+            PlayerFeature.PLAY_MEDIA,
         }
         if provider.stream is not None:
-            self._attr_supported_features |= {
-                PlayerFeature.PLAY_MEDIA,
-                PlayerFeature.SET_MEMBERS,
-            }
+            self._attr_supported_features.add(PlayerFeature.SET_MEMBERS)
             self._attr_can_group_with = {provider.instance_id}
         self._attr_source_list = [
             PlayerSource(

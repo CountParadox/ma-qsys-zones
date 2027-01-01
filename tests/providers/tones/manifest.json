@@ -1,0 +1,18 @@
+{
+  "type": "music",
+  "domain": "tones",
+  "name": "Tones",
+  "description": "Test tones.",
+  "provides": [
+    "artist",
+    "album",
+    "track"
+  ],
+  "stage": "alpha",
+  "codeowners": [
+    "@CountParadox"
+  ],
+  "requirements": [],
+  "documentation": "https://github.com/CountParadox/ma-qsys-zones",
+  "multi_instance": false
+}

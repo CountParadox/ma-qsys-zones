@@ -1,0 +1,13 @@
+{
+  "type": "player",
+  "domain": "feeder",
+  "name": "Feeder",
+  "description": "A player that fetches its stream, as a stream receiver in a Core does.",
+  "stage": "alpha",
+  "codeowners": [
+    "@CountParadox"
+  ],
+  "requirements": [],
+  "documentation": "https://github.com/CountParadox/ma-qsys-zones",
+  "multi_instance": false
+}

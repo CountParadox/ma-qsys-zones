@@ -1,0 +1,78 @@
+{
+  "config_entries": {
+    "host": {
+      "label": "Address of the Core",
+      "description": "The IP address or host name of the Q-SYS Core."
+    },
+    "port": {
+      "label": "QRC port",
+      "description": "The port for remote control. It is 1710 unless something forwards it."
+    },
+    "username": {
+      "label": "User name",
+      "description": "Only for a Core with access control: a user that may use external control."
+    },
+    "password": {
+      "label": "Password or PIN",
+      "description": "The password or PIN of that user."
+    },
+    "router": {
+      "label": "Router",
+      "description": "The code name of the router block whose outputs feed the zones."
+    },
+    "zones": {
+      "label": "Zones",
+      "description": "One entry per zone, as 'Name = router output', for example 'Office = 3'. The gain block is found by the name of the zone. To name it yourself, add its code name: 'Terrace = 6 : TerraceLevel'."
+    },
+    "inputs": {
+      "label": "Names of the router inputs",
+      "description": "One entry per router input, in order. These are the sources you can pick for a zone."
+    },
+    "music_input": {
+      "label": "Router input with the music",
+      "description": "The number of the router input on which Music Assistant arrives. Leave it at 0 to control the zones only."
+    },
+    "music_player": {
+      "label": "Player that feeds the Core",
+      "description": "The Music Assistant player whose sound arrives on that input, such as a stream receiver in the design. With it, you can play music on the zones."
+    },
+    "volume_min": {
+      "label": "Level at volume 0 (dB)",
+      "description": "The gain of a zone in dB when its volume is 0."
+    },
+    "volume_max": {
+      "label": "Level at volume 100 (dB)",
+      "description": "The gain of a zone in dB when its volume is 100. Music Assistant never sets a zone louder than this."
+    },
+    "take_over": {
+      "label": "Let a zone interrupt another zone",
+      "description": "The Core takes one stream at a time. When this is off, a zone can not start music while another one plays. When it is on, the new music takes the place of the old, and the other zones go silent."
+    },
+    "playback_method": {
+      "disabled_reasons": {
+        "track_by_track": "The Core gets a queue as one continuous stream, so it does not report the end of a track."
+      }
+    }
+  },
+  "errors": {
+    "core_refused": "The Q-SYS Core did not carry this out. Check that it is online and runs its design.",
+    "feeder_in_use": "{0}, which feeds the Q-SYS Core, is playing. Stop it first.",
+    "feeder_unavailable": "The player that feeds the Q-SYS Core is not available.",
+    "music_input_missing": "Enter the number of the router input that this player arrives on.",
+    "no_feeder": "No player feeds the Q-SYS Core. Pick one in the settings of Q-SYS Zones.",
+    "stream_taken": "{0} is playing, and the Q-SYS Core takes one stream of Music Assistant at a time. Add {1} to its group, or stop it first."
+  },
+  "manifest": {
+    "description": "Controls the audio zones of a Q-SYS Core directly: each zone is a player with its own volume, mute and source, and zones can play music together."
+  },
+  "setup_flow": {
+    "connection": {
+      "title": "Connect to the Core",
+      "description": "External control has to be allowed for the blocks in the design: Script Access 'All' or 'External'."
+    },
+    "zones": {
+      "title": "Describe the zones",
+      "description": "Use the code names and numbers from Q-SYS Designer. Nothing in the design is changed."
+    }
+  }
+}

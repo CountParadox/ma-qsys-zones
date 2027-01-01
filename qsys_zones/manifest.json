@@ -1,0 +1,12 @@
+{
+  "type": "player",
+  "domain": "qsys_zones",
+  "stage": "beta",
+  "name": "Q-SYS Zones",
+  "description": "Controls the audio zones of a Q-SYS Core directly: each zone is a player with its own volume, mute and source, and zones can play music together.",
+  "codeowners": ["@CountParadox"],
+  "requirements": [],
+  "documentation": "https://github.com/CountParadox/ma-qsys-zones",
+  "icon": "speaker-multiple",
+  "multi_instance": true
+}

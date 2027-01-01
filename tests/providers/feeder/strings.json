@@ -1,0 +1,5 @@
+{
+  "manifest": {
+    "description": "A player that fetches its stream, as a stream receiver in a Core does."
+  }
+}
